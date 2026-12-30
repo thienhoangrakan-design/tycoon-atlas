@@ -1,0 +1,100 @@
+import { buildMap } from './builder';
+import type { MapDefinition } from './types';
+
+export const africaAndMiddleEastMaps: MapDefinition[] = [
+  // 08. Con Đường Vàng Sahara (North & West Africa)
+  buildMap({
+    id: 'north-west-africa',
+    order: 8,
+    nameVi: 'Con Đường Vàng Sahara',
+    nameEn: 'North & West Africa',
+    region: 'africa',
+    themeAccent: '#f59e0b',
+    descriptionVi: 'Tái hiện tuyến thương mại xuyên Sahara từ Ai Cập, Maroc đến Mali & Bờ Biển Ngà.',
+    descriptionEn: 'Trace the trans-Saharan trade corridor from Egypt and Morocco to Mali.',
+    groups: [
+      { id: 'sudan', name: 'Sudan', nameVi: 'Sudan', color: '#8b4513', tags: ['agriculture', 'minerals'], cities: [{ name: 'Port Sudan' }, { name: 'Khartoum' }] },
+      { id: 'mali', name: 'Mali', nameVi: 'Mali', color: '#38bdf8', tags: ['minerals', 'agriculture'], cities: [{ name: 'Gao' }, { name: 'Timbuktu' }, { name: 'Bamako' }] },
+      { id: 'cameroon', name: 'Cameroon', nameVi: 'Cameroon', color: '#ec4899', tags: ['agriculture', 'oil'], cities: [{ name: 'Garoua' }, { name: 'Douala' }, { name: 'Yaoundé' }] },
+      { id: 'senegal', name: 'Senegal', nameVi: 'Senegal', color: '#f97316', tags: ['seaport', 'tourism'], cities: [{ name: 'Thiès' }, { name: 'Saint-Louis' }, { name: 'Dakar' }] },
+      { id: 'ivory-coast', name: 'Côte d’Ivoire', nameVi: 'Bờ Biển Ngà', color: '#ef4444', tags: ['agriculture', 'seaport'], cities: [{ name: 'San-Pédro' }, { name: 'Yamoussoukro' }, { name: 'Abidjan' }] },
+      { id: 'algeria', name: 'Algeria', nameVi: 'Algeria', color: '#eab308', tags: ['oil', 'minerals'], cities: [{ name: 'Constantine' }, { name: 'Oran' }, { name: 'Algiers' }] },
+      { id: 'morocco', name: 'Morocco', nameVi: 'Maroc', color: '#22c55e', tags: ['tourism', 'minerals'], cities: [{ name: 'Tangier', tags: ['seaport', 'tourism'] }, { name: 'Marrakech' }, { name: 'Casablanca', tags: ['finance', 'seaport'] }] },
+      { id: 'egypt', name: 'Egypt', nameVi: 'Ai Cập', color: '#2563eb', tags: ['tourism', 'seaport'], cities: [{ name: 'Alexandria' }, { name: 'Cairo' }] },
+    ],
+    stations: ['Kênh đào Suez', 'Cảng Casablanca', 'Cảng Dakar', 'Đoàn Lữ Hành Sahara'],
+    utilities: ['Điện mặt trời Noor', 'Tập đoàn Khoáng sản Sahel'],
+    signatureDeck: [
+      { id: 'nwa-1', titleVi: 'Đoàn Thương Nhân Vàng Mali', titleEn: 'Mansa Gold Caravan', descVi: 'Nhận $75/ô #Khoáng_sản.', descEn: 'Earn $75 per #Minerals tile.', isNegative: false, effect: { kind: 'tag_dividend', tag: 'minerals', perTile: 75 } },
+      { id: 'nwa-2', titleVi: 'Bão Cát Sahara', titleEn: 'Sahara Sandstorm', descVi: 'Vệ sinh & sửa chữa: $20/nhà, $75/khách sạn.', descEn: 'Cleanup cost: $20/house, $75/hotel.', isNegative: true, effect: { kind: 'repair', perHouse: 20, perHotel: 75 } },
+      { id: 'nwa-3', titleVi: 'Lũ Sông Nile Bồi Đắp', titleEn: 'Nile Fertility', descVi: 'Nhận $55/ô #Nông_nghiệp.', descEn: 'Earn $55 per #Agriculture tile.', isNegative: false, effect: { kind: 'tag_dividend', tag: 'agriculture', perTile: 55 } },
+      { id: 'nwa-4', titleVi: 'Mùa Du Lịch Kim Tự Tháp', titleEn: 'Pyramids Peak Season', descVi: 'Nhận $160 doanh thu du lịch.', descEn: 'Collect $160 tourism bonus.', isNegative: false, effect: { kind: 'cash', amount: 160 } },
+      { id: 'nwa-5', titleVi: 'Tắc Nghẽn Suez', titleEn: 'Suez Traffic Jam', descVi: 'Trả $100 chi phí vận chuyển vòng.', descEn: 'Pay $100 detour shipping cost.', isNegative: true, effect: { kind: 'cash', amount: -100 } },
+      { id: 'nwa-6', titleVi: 'Tiến Về Bắt Đầu', titleEn: 'Caravan to Cairo', descVi: 'Di chuyển thẳng về ô Bắt đầu (GO).', descEn: 'Advance directly to GO.', isNegative: false, effect: { kind: 'move_to_go' } },
+    ],
+  }),
+
+  // 09. Kho Báu Châu Phi (Central & Southern Africa)
+  buildMap({
+    id: 'central-southern-africa',
+    order: 9,
+    nameVi: 'Kho Báu Châu Phi',
+    nameEn: 'Central & Southern Africa',
+    region: 'africa',
+    themeAccent: '#ca8a04',
+    descriptionVi: 'Thủ phủ kim cương, coban và du lịch hoang dã từ CHDC Congo đến Nam Phi.',
+    descriptionEn: 'Heartland of diamonds, cobalt, and safari wealth from Congo to South Africa.',
+    groups: [
+      { id: 'zimbabwe', name: 'Zimbabwe', nameVi: 'Zimbabwe', color: '#8b4513', tags: ['minerals', 'tourism'], cities: [{ name: 'Bulawayo' }, { name: 'Harare' }] },
+      { id: 'mozambique', name: 'Mozambique', nameVi: 'Mozambique', color: '#38bdf8', tags: ['seaport', 'oil'], cities: [{ name: 'Nampula' }, { name: 'Beira' }, { name: 'Maputo' }] },
+      { id: 'madagascar', name: 'Madagascar', nameVi: 'Madagascar', color: '#ec4899', tags: ['tourism', 'agriculture'], cities: [{ name: 'Mahajanga' }, { name: 'Toamasina' }, { name: 'Antananarivo' }] },
+      { id: 'gabon', name: 'Gabon', nameVi: 'Gabon', color: '#f97316', tags: ['oil', 'minerals'], cities: [{ name: 'Franceville' }, { name: 'Port-Gentil' }, { name: 'Libreville' }] },
+      { id: 'drc', name: 'DR Congo', nameVi: 'CHDC Congo', color: '#ef4444', tags: ['minerals', 'agriculture'], cities: [{ name: 'Goma' }, { name: 'Lubumbashi' }, { name: 'Kinshasa' }] },
+      { id: 'angola', name: 'Angola', nameVi: 'Angola', color: '#eab308', tags: ['oil', 'seaport'], cities: [{ name: 'Benguela' }, { name: 'Lobito' }, { name: 'Luanda' }] },
+      { id: 'botswana', name: 'Botswana', nameVi: 'Botswana', color: '#22c55e', tags: ['minerals', 'tourism'], cities: [{ name: 'Maun' }, { name: 'Francistown' }, { name: 'Gaborone' }] },
+      { id: 'south-africa', name: 'South Africa', nameVi: 'Nam Phi', color: '#2563eb', tags: ['finance', 'minerals'], cities: [{ name: 'Cape Town', tags: ['tourism', 'seaport'] }, { name: 'Johannesburg' }] },
+    ],
+    stations: ['Cảng Cape Town', 'Cảng Durban', 'Tuyến Lobito', 'Sân bay O.R. Tambo'],
+    utilities: ['Tập đoàn Điện Eskom', 'Mỏ Kim Cương De Beers'],
+    signatureDeck: [
+      { id: 'csa-1', titleVi: 'Phát Hiện Mỏ Coban Mới', titleEn: 'Cobalt Discovery', descVi: 'Nhận $80/ô #Khoáng_sản bạn giữ.', descEn: 'Collect $80 per #Minerals tile owned.', isNegative: false, effect: { kind: 'tag_dividend', tag: 'minerals', perTile: 80 } },
+      { id: 'csa-2', titleVi: 'Mùa Di Cư Safari', titleEn: 'Great Safari Season', descVi: 'Nhận $150 từ khu nghỉ dưỡng.', descEn: 'Earn $150 from luxury lodges.', isNegative: false, effect: { kind: 'cash', amount: 150 } },
+      { id: 'csa-3', titleVi: 'Mất Điện Lưới Quốc Gia', titleEn: 'Grid Load-Shedding', descVi: 'Thiệt hại sản xuất: trả $95.', descEn: 'Outage losses: pay $95.', isNegative: true, effect: { kind: 'cash', amount: -95 } },
+      { id: 'csa-4', titleVi: 'Đầu Tư Đường Sắt Xuyên Lục Địa', titleEn: 'Continental Rail Bond', descVi: 'Thu $50 từ mỗi đối thủ.', descEn: 'Collect $50 from every opponent.', isNegative: false, effect: { kind: 'cash_all_others', amount: 50 } },
+      { id: 'csa-5', titleVi: 'Dịch Bệnh Nhiệt Đới', titleEn: 'Regional Outbreak', descVi: 'Kích hoạt sự kiện Dịch bệnh.', descEn: 'Trigger Pandemic event.', isNegative: true, effect: { kind: 'trigger_event', eventId: 'pandemic' } },
+      { id: 'csa-6', titleVi: 'Miễn Phí Xuất Khẩu Cảng', titleEn: 'Port Rebate', descVi: 'Nhận $50/ô #Cảng_biển.', descEn: 'Earn $50 per #Seaport tile.', isNegative: false, effect: { kind: 'tag_dividend', tag: 'seaport', perTile: 50 } },
+    ],
+  }),
+
+  // 10. Vương Quốc Vàng Đen (Middle East)
+  buildMap({
+    id: 'middle-east',
+    order: 10,
+    nameVi: 'Vương Quốc Vàng Đen',
+    nameEn: 'Middle East',
+    region: 'middle-east',
+    themeAccent: '#d97706',
+    descriptionVi: 'Tâm điểm dầu mỏ, tài chính sa mạc và hành lang năng lượng toàn cầu.',
+    descriptionEn: 'Global epicenter of oil wealth, sovereign capital, and trade crossroads.',
+    groups: [
+      { id: 'yemen', name: 'Yemen', nameVi: 'Yemen', color: '#8b4513', tags: ['seaport', 'agriculture'], cities: [{ name: 'Aden' }, { name: 'Sanaa' }] },
+      { id: 'syria', name: 'Syria', nameVi: 'Syria', color: '#38bdf8', tags: ['agriculture', 'tourism'], cities: [{ name: 'Latakia' }, { name: 'Aleppo' }, { name: 'Damascus' }] },
+      { id: 'jordan', name: 'Jordan', nameVi: 'Jordan', color: '#ec4899', tags: ['tourism', 'minerals'], cities: [{ name: 'Aqaba' }, { name: 'Petra' }, { name: 'Amman' }] },
+      { id: 'oman', name: 'Oman', nameVi: 'Oman', color: '#f97316', tags: ['oil', 'seaport'], cities: [{ name: 'Salalah' }, { name: 'Sohar' }, { name: 'Muscat' }] },
+      { id: 'iraq', name: 'Iraq', nameVi: 'Iraq', color: '#ef4444', tags: ['oil', 'agriculture'], cities: [{ name: 'Erbil' }, { name: 'Basra' }, { name: 'Baghdad' }] },
+      { id: 'iran', name: 'Iran', nameVi: 'Iran', color: '#eab308', tags: ['oil', 'industry'], cities: [{ name: 'Isfahan' }, { name: 'Shiraz' }, { name: 'Tehran' }] },
+      { id: 'israel', name: 'Israel', nameVi: 'Israel', color: '#22c55e', tags: ['semiconductor', 'finance'], cities: [{ name: 'Haifa' }, { name: 'Jerusalem' }, { name: 'Tel Aviv' }] },
+      { id: 'saudi', name: 'Saudi Arabia', nameVi: 'Ả Rập Xê Út', color: '#2563eb', tags: ['oil', 'finance'], cities: [{ name: 'Jeddah', tags: ['seaport', 'tourism'] }, { name: 'Riyadh' }] },
+    ],
+    stations: ['Eo biển Hormuz', 'Cảng Jeddah', 'Sân bay Riyadh', 'Cảng Haifa'],
+    utilities: ['Tập đoàn Saudi Aramco', 'Khử mặn Biển Đỏ'],
+    signatureDeck: [
+      { id: 'me-1', titleVi: 'Hội Nghị OPEC Cắt Giảm', titleEn: 'OPEC Production Cut', descVi: 'Giá dầu tăng vọt! Nhận $85/ô #Dầu_mỏ.', descEn: 'Oil surges! Collect $85 per #Oil tile.', isNegative: false, effect: { kind: 'tag_dividend', tag: 'oil', perTile: 85 } },
+      { id: 'me-2', titleVi: 'Đầu Tư Siêu Đô Thị NEOM', titleEn: 'Megacity Grant', descVi: 'Nhận $220 vốn đầu tư hạ tầng.', descEn: 'Receive $220 megacity funding.', isNegative: false, effect: { kind: 'cash', amount: 220 } },
+      { id: 'me-3', titleVi: 'Căng Thẳng Eo Biển Hormuz', titleEn: 'Hormuz Tension', descVi: 'Kích hoạt sự kiện Khủng hoảng năng lượng.', descEn: 'Trigger Energy Crisis.', isNegative: true, effect: { kind: 'trigger_event', eventId: 'energy-crisis' } },
+      { id: 'me-4', titleVi: 'Thuế An Ninh Hàng Hải', titleEn: 'Maritime Insurance Spike', descVi: 'Trả $110 phí bảo hiểm tàu hàng.', descEn: 'Pay $110 maritime risk surcharge.', isNegative: true, effect: { kind: 'cash', amount: -110 } },
+      { id: 'me-5', titleVi: 'Thung Lũng Startup Trung Đông', titleEn: 'Tech Hub Funding', descVi: 'Nhận $70/ô #Bán_dẫn.', descEn: 'Collect $70 per #Semiconductor tile.', isNegative: false, effect: { kind: 'tag_dividend', tag: 'semiconductor', perTile: 70 } },
+      { id: 'me-6', titleVi: 'Hội Thảo Đầu Tư Riyadh', titleEn: 'Riyadh Investment Forum', descVi: 'Thu $50 từ mỗi đối thủ.', descEn: 'Collect $50 from each opponent.', isNegative: false, effect: { kind: 'cash_all_others', amount: 50 } },
+    ],
+  }),
+];

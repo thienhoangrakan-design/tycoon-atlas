@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+:root {
+  --bg-obsidian: #070b14;
+  --bg-surface: #0f172a;
+  --bg-card: #131c31;
+  --accent-gold: #f59e0b;
+  --accent-emerald: #10b981;
+  --border-subtle: rgba(148, 163, 184, 0.16);
+}
+
+html,
+body {
+  background-color: var(--bg-obsidian);
+  color: #f8fafc;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  overflow-x: hidden;
+}
+
+/* Refined thin scrollbars for game rails */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.28);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(245, 158, 11, 0.55);
+}
+
+@keyframes floatUpFade {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.75);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(-10px) scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-130px) scale(1.0);
+  }
+}
+
+.animate-emote-float {
+  animation: floatUpFade 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes cardReveal3D {
+  0% {
+    opacity: 0;
+    transform: perspective(900px) rotateY(70deg) scale(0.82);
+  }
+  65% {
+    opacity: 1;
+    transform: perspective(900px) rotateY(-8deg) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(900px) rotateY(0deg) scale(1);
+  }
+}
+
+.animate-card-reveal {
+  animation: cardReveal3D 0.65s cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
+}
+
+.glass-panel {
+  background: rgba(15, 23, 42, 0.82);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border-subtle);
+}
