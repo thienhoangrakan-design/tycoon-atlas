@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSessionFromCookies } from '@/lib/auth';
-import { buildRoomMeta, roomActor } from '@/server/room-actor';
+import { buildRoomMeta, redactStateForViewer, roomActor } from '@/server/room-actor';
 import type { GameAction } from '@/engine/types';
 
 export async function POST(
@@ -22,9 +22,10 @@ export async function POST(
       return NextResponse.json({ error: res.error ?? 'Action rejected' }, { status: 400 });
     }
 
+    const myPlayerId = res.room.participants[session.sessionId]?.playerId ?? null;
     return NextResponse.json({
       ok: true,
-      state: res.room.state,
+      state: redactStateForViewer(res.room.state, myPlayerId),
       roomMeta: buildRoomMeta(res.room),
     });
   } catch (err) {

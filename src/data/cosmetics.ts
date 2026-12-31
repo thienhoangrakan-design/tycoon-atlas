@@ -49,6 +49,7 @@ export const BOARD_THEMES: Array<{
   border: string;
   accent: string;
 }> = [
+  { id: 'bauhaus-studio', labelVi: 'Bauhaus Studio', labelEn: 'Bauhaus Studio', surface: '#faf8f3', center: '#f2eee3', border: '#141414', accent: '#e3000f' },
   { id: 'classic-marble', labelVi: 'Cẩm thạch sáng', labelEn: 'Classic Marble', surface: '#f1f5f9', center: '#1e293b', border: '#b45309', accent: '#eab308' },
   { id: 'obsidian-gold', labelVi: 'Đen vàng xa hoa', labelEn: 'Obsidian Gold', surface: '#1e293b', center: '#0f172a', border: '#ca8a04', accent: '#facc15' },
   { id: 'parchment-atlas', labelVi: 'Bản đồ da cổ', labelEn: 'Parchment Atlas', surface: '#fef3c7', center: '#292524', border: '#92400e', accent: '#f59e0b' },
@@ -69,8 +70,8 @@ export const AVATAR_FRAMES: Array<{
 
 export const DEFAULT_COSMETICS: PlayerCosmetics = {
   tokenModel: 'crown',
-  tokenColor: '#3b82f6',
+  tokenColor: '#0057a8',
   diceSkin: 'ivory',
-  boardTheme: 'obsidian-gold',
+  boardTheme: 'bauhaus-studio',
   avatarFrame: 'gold',
 };

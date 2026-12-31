@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { attachSessionCookie, createGuestSession, getSessionFromCookies } from '@/lib/auth';
-import { buildRoomMeta, getRoomChatHistory, roomActor } from '@/server/room-actor';
+import { buildRoomMeta, getRoomChatHistory, redactStateForViewer, roomActor } from '@/server/room-actor';
 
 export async function POST(
   req: Request,
@@ -29,7 +29,7 @@ export async function POST(
     return NextResponse.json({
       playerId: res.playerId,
       reconnectToken: res.reconnectToken,
-      state: res.room.state,
+      state: redactStateForViewer(res.room.state, res.playerId ?? null),
       roomMeta: buildRoomMeta(res.room),
       chat: getRoomChatHistory(code),
     });

@@ -49,32 +49,45 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-2xl">
-        <div className="flex items-center justify-between">
-          <h3 className="text-lg font-bold text-white">
-            {tab === 'login' ? (isVi ? 'Đăng nhập tài khoản' : 'Sign In') : isVi ? 'Tạo tài khoản mới' : 'Create Account'}
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#141414]/65 p-4">
+      <div className="bauhaus-card w-full max-w-md p-6">
+        <div className="flex items-center justify-between border-b-2 border-[#141414] pb-3">
+          <h3 className="font-display text-lg font-extrabold text-[#141414]">
+            {tab === 'login'
+              ? isVi
+                ? 'Đăng nhập Moneta'
+                : 'Sign In to Moneta'
+              : isVi
+                ? 'Tạo tài khoản Moneta'
+                : 'Create Moneta Account'}
           </h3>
-          <button onClick={onClose} className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white">
-            <X className="h-5 w-5" />
+          <button
+            onClick={onClose}
+            className="border-2 border-[#141414] bg-[#f2eee3] p-1 hover:bg-[#e3000f] hover:text-[#faf8f3]"
+          >
+            <X className="h-4 w-4" />
           </button>
         </div>
-        <p className="mt-1 text-xs text-slate-400">
+        <p className="mt-2 text-xs text-[#52504a]">
           {isVi
             ? 'Không bắt buộc để chơi — đăng nhập giúp lưu điểm ELO, lịch sử ván đấu và tùy biến vĩnh viễn.'
             : 'Optional — sign in to save your ELO rating, match history, and cosmetics permanently.'}
         </p>
 
-        <div className="mt-4 grid grid-cols-2 gap-1 rounded-xl bg-slate-950 p-1">
+        <div className="mt-4 grid grid-cols-2 border-2 border-[#141414] bg-[#e5dfd0]">
           <button
             onClick={() => setTab('login')}
-            className={`rounded-lg py-2 text-xs font-semibold transition ${tab === 'login' ? 'bg-amber-500 text-slate-950' : 'text-slate-400'}`}
+            className={`py-2 text-xs font-extrabold uppercase ${
+              tab === 'login' ? 'bg-[#ffd300] text-[#141414]' : 'text-[#52504a]'
+            }`}
           >
             {isVi ? 'Đăng nhập' : 'Sign In'}
           </button>
           <button
             onClick={() => setTab('register')}
-            className={`rounded-lg py-2 text-xs font-semibold transition ${tab === 'register' ? 'bg-amber-500 text-slate-950' : 'text-slate-400'}`}
+            className={`border-l-2 border-[#141414] py-2 text-xs font-extrabold uppercase ${
+              tab === 'register' ? 'bg-[#0057a8] text-[#faf8f3]' : 'text-[#52504a]'
+            }`}
           >
             {isVi ? 'Đăng ký' : 'Register'}
           </button>
@@ -87,7 +100,7 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
             placeholder="Email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white outline-none focus:border-amber-500"
+            className="w-full border-2 border-[#141414] bg-[#f2eee3] px-3 py-2.5 text-sm font-medium text-[#141414]"
           />
           {tab === 'register' && (
             <>
@@ -96,14 +109,14 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
                 placeholder="Username (a-z, 0-9)"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white outline-none focus:border-amber-500"
+                className="w-full border-2 border-[#141414] bg-[#f2eee3] px-3 py-2.5 text-sm font-medium text-[#141414]"
               />
               <input
                 required
                 placeholder={isVi ? 'Tên hiển thị' : 'Display name'}
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white outline-none focus:border-amber-500"
+                className="w-full border-2 border-[#141414] bg-[#f2eee3] px-3 py-2.5 text-sm font-medium text-[#141414]"
               />
             </>
           )}
@@ -113,15 +126,23 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
             placeholder={isVi ? 'Mật khẩu (tối thiểu 6 ký tự)' : 'Password (min 6 chars)'}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-white outline-none focus:border-amber-500"
+            className="w-full border-2 border-[#141414] bg-[#f2eee3] px-3 py-2.5 text-sm font-medium text-[#141414]"
           />
-          {error && <p className="text-xs font-medium text-red-400">{error}</p>}
+          {error && <p className="text-xs font-bold text-[#e3000f]">{error}</p>}
           <button
             disabled={loading}
             type="submit"
-            className="w-full rounded-xl bg-amber-500 py-2.5 text-sm font-bold text-slate-950 transition hover:bg-amber-400 disabled:opacity-60"
+            className="bauhaus-btn w-full bg-[#e3000f] py-2.5 text-sm text-[#faf8f3] disabled:opacity-60"
           >
-            {loading ? '...' : tab === 'login' ? (isVi ? 'Đăng nhập' : 'Sign In') : isVi ? 'Đăng ký' : 'Create Account'}
+            {loading
+              ? '...'
+              : tab === 'login'
+                ? isVi
+                  ? 'Đăng nhập'
+                  : 'Sign In'
+                : isVi
+                  ? 'Đăng ký'
+                  : 'Create Account'}
           </button>
         </form>
       </div>

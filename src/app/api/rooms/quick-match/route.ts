@@ -31,11 +31,11 @@ export async function POST() {
 
     const { room, playerId, reconnectToken } = await roomActor.createRoom({
       host: session,
-      name: `Quick Match #${Math.floor(100 + Math.random() * 900)}`,
+      name: `Moneta Match #${Math.floor(100 + Math.random() * 900)}`,
       mapId: 'vietnam',
       visibility: 'public',
       addBots: 2,
-      settings: { mode: 'card', cardMode: true, speedInitialTiles: 1, maxRounds: 0 },
+      settings: { mode: 'classic', cardMode: false, speedInitialTiles: 0, maxRounds: 0 },
     });
 
     return NextResponse.json({

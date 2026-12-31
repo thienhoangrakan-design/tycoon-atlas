@@ -1,5 +1,6 @@
 import type { BotArchetype, GameAction, GameState, PlayerState } from './types';
 import {
+  areTeammates,
   calculateBuyPrice,
   calculateNetWorth,
   calculateUnmortgageCost,
@@ -55,10 +56,13 @@ function evaluateTileStrategicValue(state: GameState, player: PlayerState, tileI
 
   if (tile.type === 'property' && tile.groupId) {
     const groupIndices = getGroupTileIndices(map, tile.groupId);
-    const ownedByMe = groupIndices.filter((i) => state.properties[i]?.ownerId === player.id).length;
+    const ownedByMe = groupIndices.filter((i) => {
+      const o = state.properties[i]?.ownerId;
+      return o === player.id || (o !== null && o !== undefined && areTeammates(state, player.id, o));
+    }).length;
     const ownedByOneRival = groupIndices.filter((i) => {
       const owner = state.properties[i]?.ownerId;
-      return owner && owner !== player.id;
+      return owner && owner !== player.id && !areTeammates(state, player.id, owner);
     }).length;
 
     if (ownedByMe === groupIndices.length - 1) {
@@ -127,6 +131,24 @@ export function chooseBotAction(state: GameState, botId: string): GameAction | n
     return { type: 'REJECT_TRADE', playerId: bot.id };
   }
 
+  // 1b. Incoming Option Contract evaluation
+  if (state.pendingOptionOffer && state.pendingOptionOffer.toPlayerId === bot.id) {
+    const offer = state.pendingOptionOffer;
+    const tileValue = evaluateTileStrategicValue(state, bot, offer.tileIndex);
+    const tile = map.tiles[offer.tileIndex];
+    const buyer = state.players.find((p) => p.id === offer.fromPlayerId);
+    const giftsMonopoly =
+      buyer && tile.groupId
+        ? getGroupTileIndices(map, tile.groupId).filter((i) => state.properties[i]?.ownerId === buyer.id).length ===
+          getGroupTileIndices(map, tile.groupId).length - 1
+        : false;
+    const totalCompensation = offer.premium + offer.strikePrice;
+    if (offer.premium >= 25 && totalCompensation >= tileValue * (giftsMonopoly ? 1.5 : 1.15)) {
+      return { type: 'ACCEPT_OPTION', playerId: bot.id };
+    }
+    return { type: 'REJECT_OPTION', playerId: bot.id };
+  }
+
   // 2. Mortgaged Property Transfer choice
   if (state.phase === 'mortgaged_transfer' && state.pendingMortgagedTransfer?.playerId === bot.id) {
     const tile = getTile(state, state.pendingMortgagedTransfer.tileIndex);
@@ -149,6 +171,9 @@ export function chooseBotAction(state: GameState, botId: string): GameAction | n
     const a = state.auction;
     if (a.passedPlayerIds.includes(bot.id)) return null;
     if (a.highestBidderId === bot.id) return null; // Hold current lead
+    if (a.highestBidderId && areTeammates(state, bot.id, a.highestBidderId)) {
+      return { type: 'PASS_AUCTION', playerId: bot.id };
+    }
 
     const params = getArchetypeParams(bot.botArchetype);
     const strategicValue = evaluateTileStrategicValue(state, bot, a.tileIndex);
@@ -236,6 +261,15 @@ export function chooseBotAction(state: GameState, botId: string): GameAction | n
   if (state.phase === 'awaiting_buy' && state.pendingBuyTile !== null) {
     const tile = map.tiles[state.pendingBuyTile];
     const price = calculateBuyPrice(state, tile, bot);
+    if (state.settings.mode === 'equity') {
+      const rem = Math.max(0, 4 - Object.values(state.econ?.tileShares?.[tile.index] ?? {}).reduce((a, b) => a + b, 0));
+      const perShare = Math.max(10, Math.round(price / 4));
+      const qty = Math.min(rem, bot.cash >= perShare * 2 ? 2 : 1);
+      if (qty > 0 && bot.cash >= perShare * qty) {
+        return { type: 'BUY_SHARES', playerId: bot.id, tileIndex: tile.index, shares: qty };
+      }
+      return { type: 'PASS_PROPERTY', playerId: bot.id };
+    }
     const val = evaluateTileStrategicValue(state, bot, tile.index);
     const reserve = Math.max(80, getMinimumCashReserve(state, bot) * 0.4);
     const isMonopolyCompleter = tile.groupId
@@ -249,9 +283,52 @@ export function chooseBotAction(state: GameState, botId: string): GameAction | n
     return { type: 'PASS_PROPERTY', playerId: bot.id };
   }
 
-  // 9. Post-roll asset optimization (unmortgage → build houses to 3-house ROI peak → propose monopoly trade → end turn)
+  // 9. Post-roll asset optimization (exercise options → econ actions → unmortgage → build → trade → end turn)
   if (state.phase === 'post_roll') {
     const reserve = getMinimumCashReserve(state, bot);
+
+    // Phase 3: Governor sets monetary policy once per round
+    if (
+      state.settings.mode === 'monetary_policy' &&
+      state.players[state.econ.governorIndex]?.id === bot.id &&
+      state.econ.policyChangedAtRound !== state.round
+    ) {
+      const indebted = (bot.bankDebt ?? 0) > 150;
+      return {
+        type: 'SET_MONETARY_POLICY',
+        playerId: bot.id,
+        interestRate: indebted ? 0.04 : 0.18,
+        stimulusAmount: indebted ? 150 : 0,
+        wealthTaxRate: 0,
+      };
+    }
+
+    // Phase 3: Repay expensive bank debt when cash-rich
+    if (
+      (state.settings.mode === 'boom_bust' || state.settings.mode === 'monetary_policy') &&
+      (bot.bankDebt ?? 0) > 0 &&
+      (state.econ.baseInterestRate >= 0.15 || state.econ.macroPhase === 'bust') &&
+      bot.cash > reserve + 150
+    ) {
+      return {
+        type: 'REPAY_LOAN',
+        playerId: bot.id,
+        amount: Math.min(bot.bankDebt, bot.cash - reserve),
+      };
+    }
+
+    // Exercise profitable active option contracts held by bot
+    const activeOpt = (state.optionContracts ?? []).find(
+      (c) =>
+        c.status === 'active' &&
+        c.holderId === bot.id &&
+        state.round <= c.expiresAtRound &&
+        bot.cash - c.strikePrice >= reserve &&
+        evaluateTileStrategicValue(state, bot, c.tileIndex) >= c.strikePrice,
+    );
+    if (activeOpt) {
+      return { type: 'EXERCISE_OPTION', playerId: bot.id, contractId: activeOpt.id };
+    }
 
     // Unmortgage profitable owned monopolies
     const unmortCandidates = Object.values(state.properties)
@@ -281,6 +358,22 @@ export function chooseBotAction(state: GameState, botId: string): GameAction | n
       });
     if (buildCandidates.length > 0) {
       return { type: 'BUILD_HOUSE', playerId: bot.id, tileIndex: buildCandidates[0].idx };
+    }
+
+    // Team Mode support: help a low-cash teammate once per turn
+    if (state.settings.mode === 'team' && bot.tradesThisTurn === 0 && bot.cash > reserve + 350) {
+      const needyMate = state.players.find(
+        (p) => !p.bankrupt && areTeammates(state, bot.id, p.id) && p.cash < 150,
+      );
+      if (needyMate) {
+        return {
+          type: 'TEAM_TRANSFER',
+          playerId: bot.id,
+          toPlayerId: needyMate.id,
+          cash: 150,
+          tileIndices: [],
+        };
+      }
     }
 
     // Proactive trade: if bot is 1 tile short of a monopoly and has cash, offer cash + premium

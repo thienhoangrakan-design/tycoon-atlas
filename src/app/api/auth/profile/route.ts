@@ -11,7 +11,7 @@ const profileSchema = z.object({
       tokenModel: z.enum(['crown', 'ship', 'tower', 'car', 'rocket', 'gem', 'compass', 'lion']).optional(),
       tokenColor: z.string().max(20).optional(),
       diceSkin: z.enum(['ivory', 'obsidian', 'emerald', 'gold']).optional(),
-      boardTheme: z.enum(['classic-marble', 'obsidian-gold', 'parchment-atlas', 'jade-imperial']).optional(),
+      boardTheme: z.enum(['bauhaus-studio', 'classic-marble', 'obsidian-gold', 'parchment-atlas', 'jade-imperial']).optional(),
       avatarFrame: z.enum(['none', 'bronze', 'silver', 'gold']).optional(),
     })
     .optional(),

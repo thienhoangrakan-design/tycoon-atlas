@@ -25,7 +25,7 @@ export interface PlayerCosmetics {
   tokenModel: 'crown' | 'ship' | 'tower' | 'car' | 'rocket' | 'gem' | 'compass' | 'lion';
   tokenColor: string;
   diceSkin: 'ivory' | 'obsidian' | 'emerald' | 'gold';
-  boardTheme: 'classic-marble' | 'obsidian-gold' | 'parchment-atlas' | 'jade-imperial';
+  boardTheme: 'bauhaus-studio' | 'classic-marble' | 'obsidian-gold' | 'parchment-atlas' | 'jade-imperial';
   avatarFrame: 'none' | 'bronze' | 'silver' | 'gold';
 }
 
@@ -123,7 +123,7 @@ export const matches = pgTable(
     id: uuid('id').defaultRandom().primaryKey(),
     roomCode: varchar('room_code', { length: 8 }).notNull(),
     mapId: varchar('map_id', { length: 64 }).notNull(),
-    mode: varchar('mode', { length: 16 }).$type<'classic' | 'speed' | 'card'>().notNull(),
+    mode: varchar('mode', { length: 32 }).$type<string>().notNull(),
     settings: jsonb('settings').$type<Record<string, unknown>>().notNull(),
     winnerPlayerId: varchar('winner_player_id', { length: 64 }),
     winnerUserId: uuid('winner_user_id').references(() => users.id, { onDelete: 'set null' }),

@@ -172,6 +172,7 @@ export default function RoomPage() {
     mapId?: string;
     visibility?: 'public' | 'private';
     tycoonId?: string | null;
+    swapTeamPlayerId?: string;
   }) => {
     const res = await fetch(`/api/rooms/${code}/settings`, {
       method: 'PATCH',
@@ -251,22 +252,24 @@ export default function RoomPage() {
 
   if (error) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#070b14] p-6 text-center">
-        <p className="text-lg font-bold text-red-400">{error}</p>
-        <Link href="/" className="mt-4 flex items-center gap-2 rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-bold text-slate-950">
-          <ArrowLeft className="h-4 w-4" /> Back to Lobby
-        </Link>
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#f2eee3] p-6 text-center">
+        <div className="bauhaus-card max-w-md p-8">
+          <p className="font-display text-lg font-extrabold text-[#e3000f]">{error}</p>
+          <Link href="/" className="bauhaus-btn mt-4 inline-flex items-center gap-2 bg-[#ffd300] px-5 py-2.5 text-sm text-[#141414]">
+            <ArrowLeft className="h-4 w-4" /> {locale === 'vi' ? 'Về Sảnh chính' : 'Back to Lobby'}
+          </Link>
+        </div>
       </div>
     );
   }
 
   if (!roomState || !roomMeta) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#070b14]">
+      <div className="flex min-h-screen items-center justify-center bg-[#f2eee3]">
         <div className="text-center">
-          <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-amber-500 border-t-transparent" />
-          <p className="mt-3 text-sm text-slate-400">
-            {locale === 'vi' ? `Đang kết nối tới phòng ${code}...` : `Connecting to room ${code}...`}
+          <div className="mx-auto h-10 w-10 animate-spin border-4 border-[#141414] border-t-[#e3000f]" />
+          <p className="mt-3 font-mono-num text-xs font-bold uppercase tracking-wider text-[#141414]">
+            {locale === 'vi' ? `Đang kết nối phòng ${code}...` : `Connecting to room ${code}...`}
           </p>
         </div>
       </div>
@@ -276,7 +279,7 @@ export default function RoomPage() {
   return (
     <>
       {toast && (
-        <div className="fixed top-4 left-1/2 z-50 -translate-x-1/2 rounded-xl border border-amber-500/50 bg-slate-950/95 px-4 py-2 text-xs font-bold text-amber-300 shadow-2xl">
+        <div className="fixed left-1/2 top-4 z-50 -translate-x-1/2 border-2 border-[#141414] bg-[#ffd300] px-4 py-2 text-xs font-extrabold text-[#141414] shadow-[4px_4px_0_#141414]">
           {toast}
         </div>
       )}
@@ -300,7 +303,7 @@ export default function RoomPage() {
           state={roomState}
           myPlayerId={myPlayerId}
           locale={locale}
-          themeId={session?.cosmetics.boardTheme ?? 'obsidian-gold'}
+          themeId={session?.cosmetics.boardTheme ?? 'bauhaus-studio'}
           soundEnabled={soundEnabled}
           onToggleSound={toggleSound}
           chat={chat}

@@ -1,4 +1,10 @@
-import { buildRoomMeta, subscribeToRoom, type RoomStreamEvent } from '@/server/room-actor';
+import { getSessionFromCookies } from '@/lib/auth';
+import {
+  buildRoomMeta,
+  redactStateForViewer,
+  subscribeToRoom,
+  type RoomStreamEvent,
+} from '@/server/room-actor';
 import { store } from '@/server/store';
 
 export async function GET(
@@ -14,6 +20,9 @@ export async function GET(
     });
   }
 
+  const session = await getSessionFromCookies();
+  const viewerPlayerId = session ? room.participants[session.sessionId]?.playerId ?? null : null;
+
   const encoder = new TextEncoder();
   const sinceVersion = Number(new URL(req.url).searchParams.get('sinceVersion') ?? -1);
 
@@ -24,8 +33,12 @@ export async function GET(
       let closed = false;
       const send = (evt: RoomStreamEvent) => {
         if (closed) return;
+        const payload: RoomStreamEvent =
+          evt.type === 'state'
+            ? { ...evt, state: redactStateForViewer(evt.state, viewerPlayerId) }
+            : evt;
         try {
-          controller.enqueue(encoder.encode(`data: ${JSON.stringify(evt)}\n\n`));
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify(payload)}\n\n`));
         } catch {
           closed = true;
         }

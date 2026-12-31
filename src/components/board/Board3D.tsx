@@ -50,56 +50,56 @@ export function Board3D({ state, themeId, isVi, onTileClick }: Board3DProps) {
   };
 
   return (
-    <div className="relative h-full w-full overflow-hidden rounded-2xl border border-slate-700/60 bg-[#070b14]">
+    <div className="relative h-full w-full overflow-hidden border-2 border-[#141414] bg-[#e8e2d4] shadow-[4px_4px_0_#141414]">
       {mode2D || webglError ? (
         <Board2DFallback state={state} isVi={isVi} onTileClick={onTileClick} />
       ) : (
         <div ref={containerRef} className="h-full w-full cursor-grab active:cursor-grabbing" />
       )}
 
-      {/* Camera Control Pills */}
-      <div className="pointer-events-auto absolute top-3 left-3 flex items-center gap-1.5 rounded-xl border border-slate-700/70 bg-slate-950/80 p-1 backdrop-blur-md">
+      {/* Bauhaus Camera Control Bar */}
+      <div className="pointer-events-auto absolute left-2 top-2 flex items-center border-2 border-[#141414] bg-[#faf8f3] shadow-[2px_2px_0_#141414]">
         <button
           onClick={() => applyPreset('isometric')}
-          className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
+          className={`flex items-center gap-1 border-r border-[#141414] px-2.5 py-1.5 text-[11px] font-bold transition ${
             !mode2D && preset === 'isometric'
-              ? 'bg-amber-500 text-slate-950'
-              : 'text-slate-300 hover:bg-slate-800'
+              ? 'bg-[#ffd300] text-[#141414]'
+              : 'text-[#141414] hover:bg-[#f2eee3]'
           }`}
           title="3D Isometric"
         >
-          <RotateCcw className="h-3.5 w-3.5" /> 3D
+          <RotateCcw className="h-3 w-3" /> 3D
         </button>
         <button
           onClick={() => applyPreset('topdown')}
-          className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
+          className={`flex items-center gap-1 border-r border-[#141414] px-2.5 py-1.5 text-[11px] font-bold transition ${
             !mode2D && preset === 'topdown'
-              ? 'bg-amber-500 text-slate-950'
-              : 'text-slate-300 hover:bg-slate-800'
+              ? 'bg-[#ffd300] text-[#141414]'
+              : 'text-[#141414] hover:bg-[#f2eee3]'
           }`}
           title="Top Down"
         >
-          <Camera className="h-3.5 w-3.5" /> Top
+          <Camera className="h-3 w-3" /> Top
         </button>
         <button
           onClick={() => applyPreset('follow')}
-          className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
+          className={`flex items-center gap-1 border-r border-[#141414] px-2.5 py-1.5 text-[11px] font-bold transition ${
             !mode2D && preset === 'follow'
-              ? 'bg-amber-500 text-slate-950'
-              : 'text-slate-300 hover:bg-slate-800'
+              ? 'bg-[#ffd300] text-[#141414]'
+              : 'text-[#141414] hover:bg-[#f2eee3]'
           }`}
           title="Follow Turn"
         >
-          <LocateFixed className="h-3.5 w-3.5" /> Follow
+          <LocateFixed className="h-3 w-3" /> Follow
         </button>
         <button
           onClick={() => setMode2D((v) => !v)}
-          className={`flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
-            mode2D ? 'bg-emerald-500 text-slate-950' : 'text-slate-300 hover:bg-slate-800'
+          className={`flex items-center gap-1 px-2.5 py-1.5 text-[11px] font-bold transition ${
+            mode2D ? 'bg-[#0057a8] text-[#faf8f3]' : 'text-[#141414] hover:bg-[#f2eee3]'
           }`}
           title="2D Tactical View"
         >
-          <Grid2x2 className="h-3.5 w-3.5" /> 2D
+          <Grid2x2 className="h-3 w-3" /> 2D
         </button>
       </div>
     </div>

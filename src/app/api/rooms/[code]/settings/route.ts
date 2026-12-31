@@ -19,6 +19,7 @@ export async function PATCH(
       mapId: typeof body?.mapId === 'string' ? body.mapId : undefined,
       visibility: body?.visibility === 'private' || body?.visibility === 'public' ? body.visibility : undefined,
       tycoonId: body?.tycoonId === null || typeof body?.tycoonId === 'string' ? body.tycoonId : undefined,
+      swapTeamPlayerId: typeof body?.swapTeamPlayerId === 'string' ? body.swapTeamPlayerId : undefined,
     });
     if (!res.ok || !res.room) {
       return NextResponse.json({ error: res.error ?? 'Failed to update room' }, { status: 400 });

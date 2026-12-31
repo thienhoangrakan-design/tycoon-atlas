@@ -1,7 +1,107 @@
 import type { PlayerCosmetics } from '@/db/schema';
 import type { MapDefinition, LocalSignatureCard } from '@/data/maps/types';
 
-export type GameMode = 'classic' | 'speed' | 'card';
+export type TeamId = 'alpha' | 'beta';
+
+export type ChaosDecreeId =
+  | 'reverse_direction'
+  | 'double_rent'
+  | 'swap_positions'
+  | 'rent_holiday'
+  | 'divine_windfall'
+  | 'robin_hood_tax';
+
+export interface ActiveChaosDecree {
+  id: ChaosDecreeId;
+  titleVi: string;
+  titleEn: string;
+  descVi: string;
+  descEn: string;
+  startedAtRound: number;
+  endsAtRound: number;
+  reverseDirection?: boolean;
+  rentMultiplier?: number;
+  goSalaryMultiplier?: number;
+  buildCostMultiplier?: number;
+}
+
+export type MacroCyclePhase = 'growth' | 'boom' | 'bust' | 'recovery';
+export type CurrencyCode = 'AUR' | 'DUC' | 'DRA' | 'DEN';
+
+export interface EquityOffer {
+  id: string;
+  sellerId: string;
+  tileIndex: number;
+  shares: number;
+  pricePerShare: number;
+  createdAtRound: number;
+}
+
+export interface PublicGoodProject {
+  id: string;
+  nameVi: string;
+  nameEn: string;
+  descVi: string;
+  descEn: string;
+  targetCost: number;
+  funded: number;
+  completed: boolean;
+  contributions: Record<string, number>;
+  prosperityBoost: number;
+  goSalaryBonus: number;
+}
+
+export interface MarketRumor {
+  id: string;
+  groupId: string;
+  groupNameVi: string;
+  groupNameEn: string;
+  direction: 'surge' | 'crash';
+  headlineVi: string;
+  headlineEn: string;
+  isTrue: boolean;
+  visibleToPlayerIds: string[];
+  resolvesAtRound: number;
+  resolved: boolean;
+}
+
+export interface EconModeState {
+  macroPhase: MacroCyclePhase;
+  macroPhaseEndsAtRound: number;
+  baseInterestRate: number;
+  priceLevelIndex: number;
+  wealthTaxRate: number;
+  governorIndex: number;
+  policyChangedAtRound: number;
+  tileShares: Record<number, Record<string, number>>;
+  equityOffers: EquityOffer[];
+  tileRentMarkup: Record<number, number>;
+  playerRentShare: Record<string, number>;
+  antitrustFineCount: Record<string, number>;
+  prosperityIndex: number;
+  tileBuildingKind: Record<number, 'standard' | 'industrial'>;
+  publicProjects: PublicGoodProject[];
+  fxRates: Record<CurrencyCode, number>;
+  zoneVolume: Record<CurrencyCode, number>;
+  rumors: MarketRumor[];
+  groupSentiment: Record<string, number>;
+}
+
+export type GameMode =
+  | 'classic'
+  | 'speed'
+  | 'pure_auction'
+  | 'cataclysm'
+  | 'chaos'
+  | 'team'
+  | 'gold_rush'
+  | 'boom_bust'
+  | 'equity'
+  | 'antitrust'
+  | 'externalities'
+  | 'fx_trade'
+  | 'speculation'
+  | 'monetary_policy';
 export type BotArchetype = 'value_investor' | 'monopolist' | 'macro_opportunist';
 export type GameStatus = 'waiting' | 'playing' | 'finished';
 
@@ -37,13 +137,15 @@ export interface RoomSettings {
   maxMinutes: number; // 0 = unlimited
   maxTradesPerTurn: number;
   cardMode: boolean;
+  optionContracts: boolean;
+  economicInsights: boolean;
   globalEventIntervalRounds: number; // trigger new global event every N rounds in card mode
   jailFine: number;
   goSalary: number;
 }
 
 export const DEFAULT_ROOM_SETTINGS: RoomSettings = {
-  mode: 'card',
+  mode: 'classic',
   startingCash: 1500,
   maxPlayers: 6,
   turnTimerSeconds: 45,
@@ -62,7 +164,9 @@ export const DEFAULT_ROOM_SETTINGS: RoomSettings = {
   maxRounds: 0,
   maxMinutes: 0,
   maxTradesPerTurn: 3,
-  cardMode: true,
+  cardMode: false,
+  optionContracts: false,
+  economicInsights: true,
   globalEventIntervalRounds: 3,
   jailFine: 50,
   goSalary: 200,
@@ -77,6 +181,12 @@ export interface PlayerStats {
   auctionsWon: number;
   jailVisits: number;
   doublesRolled: number;
+  optionsUsed: number;
+  debtsEntered: number;
+  mortgagesUsed: number;
+  vacationPotCollected: number;
+  cashSamplesSum: number;
+  cashSamplesCount: number;
   bankruptAtRound: number | null;
   awards: string[];
 }
@@ -90,7 +200,9 @@ export interface PlayerState {
   isConnected: boolean;
   cosmetics: PlayerCosmetics;
   tycoonId: string | null;
+  teamId: TeamId | null;
   cash: number;
+  bankDebt: number;
   position: number;
   inJail: boolean;
   jailTurns: number;
@@ -213,9 +325,46 @@ export interface GameEventLog {
   createdAt: number;
 }
 
+export interface OptionContract {
+  id: string;
+  holderId: string;
+  writerId: string | null; // null = Bank reservation from unowned tile
+  tileIndex: number;
+  strikePrice: number;
+  premium: number;
+  createdAtRound: number;
+  expiresAtRound: number;
+  status: 'active' | 'exercised' | 'expired';
+}
+
+export interface PendingOptionOffer {
+  id: string;
+  fromPlayerId: string;
+  toPlayerId: string;
+  tileIndex: number;
+  strikePrice: number;
+  premium: number;
+  durationRounds: number;
+  createdAt: number;
+}
+
+export interface EconomicInsight {
+  id: string;
+  key: string;
+  playerId: string | null;
+  conceptVi: string;
+  conceptEn: string;
+  bodyVi: string;
+  bodyEn: string;
+  round: number;
+  createdAt: number;
+}
+
 export interface RoundSnapshot {
   round: number;
   playerNetWorths: Record<string, number>;
+  playerCash: Record<string, number>;
+  inflationIndex: number;
   tileRentTotals: Record<string, number>;
   globalEventId: string | null;
   at: number;
@@ -246,6 +395,15 @@ export interface GameState {
   pendingDebt: PendingDebt | null;
   pendingMortgagedTransfer: PendingMortgagedTransfer | null;
   crassusBuyout: CrassusBuyoutState | null;
+  optionContracts: OptionContract[];
+  pendingOptionOffer: PendingOptionOffer | null;
+  insights: EconomicInsight[];
+  sealedTiles: number[];
+  nextCataclysmRound: number | null;
+  activeChaosDecree: ActiveChaosDecree | null;
+  chaosCursor: number;
+  winnerTeamId: TeamId | null;
+  econ: EconModeState;
   activeGlobalEvent: ActiveGlobalEvent | null;
   lastCardDrawn: LastCardDrawn | null;
   chanceCursor: number;
@@ -310,6 +468,37 @@ export type GameAction =
   | { type: 'CRASSUS_BUY_FORFEITED'; playerId: string; buy: boolean }
   | { type: 'PAY_DEBT'; playerId: string }
   | { type: 'DECLARE_BANKRUPTCY'; playerId: string }
+  | { type: 'RESERVE_TILE_OPTION'; playerId: string }
+  | {
+      type: 'PROPOSE_OPTION';
+      playerId: string;
+      toPlayerId: string;
+      tileIndex: number;
+      strikePrice: number;
+      premium: number;
+      durationRounds: number;
+    }
+  | { type: 'ACCEPT_OPTION'; playerId: string }
+  | { type: 'REJECT_OPTION'; playerId: string }
+  | { type: 'EXERCISE_OPTION'; playerId: string; contractId: string }
+  | { type: 'TEAM_TRANSFER'; playerId: string; toPlayerId: string; cash: number; tileIndices: number[] }
+  | { type: 'TAKE_LOAN'; playerId: string; amount: number }
+  | { type: 'REPAY_LOAN'; playerId: string; amount: number }
+  | { type: 'BUY_SHARES'; playerId: string; tileIndex: number; shares: number }
+  | { type: 'LIST_SHARES'; playerId: string; tileIndex: number; shares: number; pricePerShare: number }
+  | { type: 'BUY_LISTED_SHARES'; playerId: string; offerId: string }
+  | { type: 'CANCEL_SHARE_LISTING'; playerId: string; offerId: string }
+  | { type: 'SET_TILE_MARKUP'; playerId: string; tileIndex: number; markup: number }
+  | { type: 'BUILD_INDUSTRIAL'; playerId: string; tileIndex: number }
+  | { type: 'CONTRIBUTE_PUBLIC_GOOD'; playerId: string; projectId: string; amount: number }
+  | { type: 'SPREAD_RUMOR'; playerId: string; rumorId: string }
+  | {
+      type: 'SET_MONETARY_POLICY';
+      playerId: string;
+      interestRate: number;
+      stimulusAmount: number;
+      wealthTaxRate: number;
+    }
   | { type: 'END_TURN'; playerId: string }
   | { type: 'TICK_TIMEOUT'; now: number };
 

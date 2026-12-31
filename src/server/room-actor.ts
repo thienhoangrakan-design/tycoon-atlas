@@ -89,6 +89,26 @@ export function buildRoomMeta(room: StoredRoom): RoomMeta {
 }
 
 /**
+ * Redacts private unresolved MarketRumors in Speculation mode so players cannot inspect
+ * rivals' confidential info or the hidden `isTrue` flag via SSE / API responses.
+ */
+export function redactStateForViewer(state: GameState, viewerPlayerId: string | null): GameState {
+  if (state.settings.mode !== 'speculation' || !state.econ?.rumors?.length) {
+    return state;
+  }
+  const redactedRumors = state.econ.rumors
+    .filter((r) => r.resolved || (viewerPlayerId !== null && r.visibleToPlayerIds.includes(viewerPlayerId)))
+    .map((r) => (r.resolved ? r : { ...r, isTrue: false, visibleToPlayerIds: viewerPlayerId ? [viewerPlayerId] : [] }));
+  return {
+    ...state,
+    econ: {
+      ...state.econ,
+      rumors: redactedRumors,
+    },
+  };
+}
+
+/**
  * Serializes mutations per room so concurrent requests never race or corrupt state.
  */
 async function withRoomLock<T>(code: string, fn: () => Promise<T>): Promise<T> {
@@ -214,7 +234,8 @@ export const roomActor = {
 
     const hostPlayerId = `p-${crypto.randomUUID().slice(0, 8)}`;
     const reconnectToken = generateOpaqueToken(16);
-    const defaultTycoon = ALL_TYCOONS[0].id;
+    const wantsCardMode = Boolean(params.settings?.cardMode);
+    const defaultTycoon = wantsCardMode ? ALL_TYCOONS[0].id : null;
 
     const initialPlayers = [
       {
@@ -237,11 +258,11 @@ export const roomActor = {
         cosmetics: {
           tokenModel: TOKEN_MODELS[(i + 2) % TOKEN_MODELS.length].id,
           tokenColor: TOKEN_COLORS[(i + 1) % TOKEN_COLORS.length],
-          diceSkin: 'obsidian',
-          boardTheme: 'obsidian-gold',
+          diceSkin: 'ivory',
+          boardTheme: 'bauhaus-studio',
           avatarFrame: 'bronze',
         },
-        tycoonId: ALL_TYCOONS[(i + 1) % ALL_TYCOONS.length].id,
+        tycoonId: wantsCardMode ? ALL_TYCOONS[(i + 1) % ALL_TYCOONS.length].id : null,
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
       } as any);
       // attach archetype
@@ -357,7 +378,15 @@ export const roomActor = {
         isConnected: true,
         cosmetics: params.session.cosmetics ?? DEFAULT_COSMETICS,
         tycoonId: room.state.settings.cardMode ? freeTycoon.id : null,
+        teamId:
+          room.state.settings.mode === 'team'
+            ? room.state.players.filter((p) => p.teamId === 'alpha').length <=
+              room.state.players.filter((p) => p.teamId === 'beta').length
+              ? 'alpha'
+              : 'beta'
+            : null,
         cash: room.state.settings.startingCash,
+        bankDebt: 0,
         position: 0,
         inJail: false,
         jailTurns: 0,
@@ -385,6 +414,12 @@ export const roomActor = {
           auctionsWon: 0,
           jailVisits: 0,
           doublesRolled: 0,
+          optionsUsed: 0,
+          debtsEntered: 0,
+          mortgagesUsed: 0,
+          vacationPotCollected: 0,
+          cashSamplesSum: 0,
+          cashSamplesCount: 0,
           bankruptAtRound: null,
           awards: [],
         },
@@ -414,6 +449,7 @@ export const roomActor = {
     mapId?: string;
     visibility?: 'public' | 'private';
     tycoonId?: string | null;
+    swapTeamPlayerId?: string;
   }): Promise<{ ok: boolean; error?: string; room?: StoredRoom }> {
     return withRoomLock(params.code, async () => {
       const room = await store.getRoom(params.code);
@@ -429,10 +465,56 @@ export const roomActor = {
         if (seat) seat.tycoonId = params.tycoonId;
       }
 
+      // Host can swap any player's team, or a player can swap their own team
+      if (params.swapTeamPlayerId && room.state.settings.mode === 'team') {
+        if (room.hostSessionId === params.sessionId || params.swapTeamPlayerId === part.playerId) {
+          const target = room.state.players.find((p) => p.id === params.swapTeamPlayerId);
+          if (target) {
+            target.teamId = target.teamId === 'alpha' ? 'beta' : 'alpha';
+          }
+        }
+      }
+
       // Only host edits settings / map / visibility
       if (room.hostSessionId === params.sessionId) {
         if (params.settings) {
-          room.state.settings = { ...room.state.settings, ...params.settings };
+          const merged = { ...room.state.settings, ...params.settings };
+          // Normalize legacy 'card' mode into modifier flag
+          if ((merged.mode as string) === 'card') {
+            merged.mode = 'classic';
+            merged.cardMode = true;
+          }
+          if (merged.mode === 'pure_auction') merged.liveAuction = true;
+          if (merged.mode === 'gold_rush') merged.vacationCash = true;
+
+          const prevMode = room.state.settings.mode;
+          const wasCard = room.state.settings.cardMode;
+          room.state.settings = merged;
+
+          if (prevMode !== 'team' && merged.mode === 'team') {
+            room.state.players.forEach((p, idx) => {
+              p.teamId = idx % 2 === 0 ? 'alpha' : 'beta';
+            });
+          } else if (prevMode === 'team' && merged.mode !== 'team') {
+            room.state.players.forEach((p) => {
+              p.teamId = null;
+            });
+          }
+          if (!wasCard && merged.cardMode) {
+            const used = new Set(room.state.players.map((p) => p.tycoonId).filter(Boolean));
+            for (let i = 0; i < room.state.players.length; i++) {
+              const p = room.state.players[i];
+              if (!p.tycoonId) {
+                const free = ALL_TYCOONS.find((t) => !used.has(t.id)) ?? ALL_TYCOONS[i % ALL_TYCOONS.length];
+                p.tycoonId = free.id;
+                used.add(free.id);
+              }
+            }
+          } else if (wasCard && !merged.cardMode) {
+            for (const p of room.state.players) {
+              p.tycoonId = null;
+            }
+          }
           for (const p of room.state.players) {
             p.cash = room.state.settings.startingCash;
           }
@@ -495,12 +577,25 @@ export const roomActor = {
           cosmetics: {
             tokenModel: TOKEN_MODELS[idx % TOKEN_MODELS.length].id,
             tokenColor: TOKEN_COLORS[idx % TOKEN_COLORS.length],
-            diceSkin: 'obsidian',
-            boardTheme: 'obsidian-gold',
+            diceSkin: 'ivory',
+            boardTheme: 'bauhaus-studio',
             avatarFrame: 'bronze',
           },
-          tycoonId: params.tycoonId !== undefined ? params.tycoonId : freeTycoon.id,
+          tycoonId:
+            params.tycoonId !== undefined
+              ? params.tycoonId
+              : room.state.settings.cardMode
+                ? freeTycoon.id
+                : null,
+          teamId:
+            room.state.settings.mode === 'team'
+              ? room.state.players.filter((p) => p.teamId === 'alpha').length <=
+                room.state.players.filter((p) => p.teamId === 'beta').length
+                ? 'alpha'
+                : 'beta'
+              : null,
           cash: room.state.settings.startingCash,
+          bankDebt: 0,
           position: 0,
           inJail: false,
           jailTurns: 0,
@@ -528,6 +623,12 @@ export const roomActor = {
             auctionsWon: 0,
             jailVisits: 0,
             doublesRolled: 0,
+            optionsUsed: 0,
+            debtsEntered: 0,
+            mortgagesUsed: 0,
+            vacationPotCollected: 0,
+            cashSamplesSum: 0,
+            cashSamplesCount: 0,
             bankruptAtRound: null,
             awards: [],
           },
@@ -552,6 +653,17 @@ export const roomActor = {
       if (room.hostSessionId !== sessionId) return { ok: false, error: 'Only host can start the game' };
       if (room.state.status !== 'waiting') return { ok: false, error: 'Game already started' };
       if (room.state.players.length < 2) return { ok: false, error: 'Need at least 2 players (or add a Bot AI)' };
+      if (room.state.settings.mode === 'team') {
+        const count = room.state.players.length;
+        const alpha = room.state.players.filter((p) => p.teamId === 'alpha').length;
+        const beta = room.state.players.filter((p) => p.teamId === 'beta').length;
+        if ((count !== 4 && count !== 6) || alpha !== beta) {
+          return {
+            ok: false,
+            error: 'Liên Minh (Team Mode) cần 4 (2v2) hoặc 6 (3v3) người chơi chia đều 2 đội.',
+          };
+        }
+      }
 
       room.state = startGame(room.state, cryptoRng, Date.now());
       await persistAndPublish(room);

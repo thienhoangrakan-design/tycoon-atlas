@@ -100,7 +100,7 @@ export async function createGuestSession(displayName?: string): Promise<{
 }> {
   const rawToken = generateOpaqueToken();
   const tokenHash = hashToken(rawToken);
-  const safeName = (displayName ?? '').trim().slice(0, 32) || `Tycoon-${Math.floor(1000 + Math.random() * 9000)}`;
+  const safeName = (displayName ?? '').trim().slice(0, 32) || `Moneta-${Math.floor(1000 + Math.random() * 9000)}`;
   const session: StoredSession = {
     id: crypto.randomUUID(),
     tokenHash,

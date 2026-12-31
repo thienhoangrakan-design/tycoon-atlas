@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSessionFromCookies } from '@/lib/auth';
-import { buildRoomMeta, getRoomChatHistory } from '@/server/room-actor';
+import { buildRoomMeta, getRoomChatHistory, redactStateForViewer } from '@/server/room-actor';
 import { store } from '@/server/store';
 
 export async function GET(
@@ -17,7 +17,7 @@ export async function GET(
     const myParticipant = session ? room.participants[session.sessionId] : undefined;
 
     return NextResponse.json({
-      state: room.state,
+      state: redactStateForViewer(room.state, myParticipant?.playerId ?? null),
       roomMeta: buildRoomMeta(room),
       myPlayerId: myParticipant?.playerId ?? null,
       myRole: myParticipant?.role ?? null,

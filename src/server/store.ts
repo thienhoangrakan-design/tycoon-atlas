@@ -3,7 +3,7 @@ import { eq } from 'drizzle-orm';
 import { Redis } from '@upstash/redis';
 import { getDb, isDatabaseConfigured } from '@/db';
 import { users, sessions, rooms, matches, matchPlayers, matchSnapshots, type PlayerCosmetics, type UserPreferences } from '@/db/schema';
-import type { GameState, RoundSnapshot } from '@/engine/types';
+import type { GameMode, GameState, RoundSnapshot } from '@/engine/types';
 import { calculateNetWorth } from '@/engine/rules';
 
 export interface StoredUser {
@@ -59,7 +59,7 @@ export interface StoredMatchRecord {
   id: string;
   roomCode: string;
   mapId: string;
-  mode: 'classic' | 'speed' | 'card';
+  mode: GameMode;
   winnerPlayerId: string | null;
   winnerName: string | null;
   totalRounds: number;

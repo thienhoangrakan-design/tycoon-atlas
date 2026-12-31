@@ -22,18 +22,20 @@ export default function MatchReportPage() {
 
   if (error) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#070b14] text-center">
-        <p className="text-red-400">{error}</p>
-        <Link href="/" className="mt-4 rounded-xl bg-amber-500 px-4 py-2 text-sm font-bold text-slate-950">
-          Về Sảnh chính
-        </Link>
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#f2eee3] p-6 text-center">
+        <div className="bauhaus-card max-w-md p-8">
+          <p className="font-bold text-[#e3000f]">{error}</p>
+          <Link href="/" className="bauhaus-btn mt-4 inline-block bg-[#ffd300] px-4 py-2 text-sm text-[#141414]">
+            Về Sảnh chính
+          </Link>
+        </div>
       </div>
     );
   }
 
   if (!match) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#070b14] text-slate-400">
+      <div className="flex min-h-screen items-center justify-center bg-[#f2eee3] font-mono-num text-sm font-bold text-[#141414]">
         Loading match analytics...
       </div>
     );
@@ -41,44 +43,53 @@ export default function MatchReportPage() {
 
   const map = getMapById(match.mapId);
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-6">
-      <div className="rounded-2xl border border-amber-500/40 bg-slate-900 p-6">
-        <h1 className="text-2xl font-extrabold text-white">{map.nameVi} — Match #{match.roomCode}</h1>
-        <p className="mt-1 text-xs text-slate-400">
-          Winner: <strong className="text-amber-400">{match.winnerName ?? '—'}</strong> • {match.totalRounds} Rounds • {match.durationSeconds}s
-        </p>
-      </div>
+    <div className="min-h-screen bg-[#f2eee3] p-4 text-[#141414] sm:p-6">
+      <div className="mx-auto max-w-4xl space-y-6">
+        <div className="bauhaus-card p-6">
+          <span className="border border-[#141414] bg-[#ffd300] px-2 py-0.5 font-mono-num text-[11px] font-extrabold">
+            MONETA · #{match.roomCode}
+          </span>
+          <h1 className="font-display mt-2 text-2xl font-extrabold text-[#141414]">{map.nameVi}</h1>
+          <p className="mt-1 font-mono-num text-xs font-bold text-[#52504a]">
+            Winner: <strong className="text-[#e3000f]">{match.winnerName ?? '—'}</strong> · {match.totalRounds} Rounds · {match.durationSeconds}s
+          </p>
+        </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900 p-5">
-        <table className="w-full text-left text-xs">
-          <thead>
-            <tr className="border-b border-slate-800 text-slate-400">
-              <th className="pb-2">#</th>
-              <th className="pb-2">Player</th>
-              <th className="pb-2 text-right">Net Worth</th>
-              <th className="pb-2 text-right">Rent Earned</th>
-              <th className="pb-2 text-right">Houses/Hotels</th>
-              <th className="pb-2 text-right">Trades</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-800/60">
-            {match.players.map((p) => (
-              <tr key={p.playerId}>
-                <td className="py-2.5 font-bold text-amber-400">#{p.finalRank}</td>
-                <td className="py-2.5 font-semibold text-white">{p.playerName}</td>
-                <td className="py-2.5 text-right font-bold text-emerald-400">${p.finalNetWorth.toLocaleString()}</td>
-                <td className="py-2.5 text-right text-slate-300">${p.rentCollected.toLocaleString()}</td>
-                <td className="py-2.5 text-right text-slate-300">{p.housesBuilt}/{p.hotelsBuilt}</td>
-                <td className="py-2.5 text-right text-slate-300">{p.tradesCompleted}</td>
+        <div className="bauhaus-card overflow-x-auto p-5">
+          <table className="w-full min-w-[560px] text-left text-xs">
+            <thead>
+              <tr className="border-b-2 border-[#141414] font-display text-[11px] uppercase text-[#52504a]">
+                <th className="pb-2">#</th>
+                <th className="pb-2">Player</th>
+                <th className="pb-2 text-right">Net Worth</th>
+                <th className="pb-2 text-right">Rent Earned</th>
+                <th className="pb-2 text-right">Houses/Hotels</th>
+                <th className="pb-2 text-right">Trades</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody className="divide-y border-[#141414]/25">
+              {match.players.map((p) => (
+                <tr key={p.playerId}>
+                  <td className="py-2.5 font-mono-num font-extrabold text-[#e3000f]">#{p.finalRank}</td>
+                  <td className="py-2.5 font-bold text-[#141414]">{p.playerName}</td>
+                  <td className="py-2.5 text-right font-mono-num font-extrabold text-[#146c43]">
+                    ${p.finalNetWorth.toLocaleString()}
+                  </td>
+                  <td className="py-2.5 text-right font-mono-num">${p.rentCollected.toLocaleString()}</td>
+                  <td className="py-2.5 text-right font-mono-num">
+                    {p.housesBuilt}/{p.hotelsBuilt}
+                  </td>
+                  <td className="py-2.5 text-right font-mono-num">{p.tradesCompleted}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
 
-      <Link href="/" className="inline-block rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-bold text-slate-950">
-        ← Về Sảnh chính
-      </Link>
+        <Link href="/" className="bauhaus-btn inline-block bg-[#141414] px-5 py-2.5 text-sm text-[#faf8f3] hover:bg-[#0057a8]">
+          ← Về Sảnh chính
+        </Link>
+      </div>
     </div>
   );
 }

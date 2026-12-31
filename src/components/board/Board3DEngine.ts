@@ -53,12 +53,36 @@ function makeTileTexture(
   themeSurface: string,
   isDarkTheme: boolean,
   mortgaged: boolean,
+  sealed = false,
 ): THREE.CanvasTexture {
   const c = document.createElement('canvas');
   const isCorner = tile.type === 'go' || tile.type === 'jail' || tile.type === 'vacation' || tile.type === 'go-to-jail';
   c.width = isCorner ? 256 : 192;
   c.height = 256;
   const ctx = c.getContext('2d')!;
+
+  if (sealed) {
+    ctx.fillStyle = '#262930';
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.strokeStyle = '#e3000f';
+    ctx.lineWidth = 10;
+    ctx.beginPath();
+    ctx.moveTo(16, 16);
+    ctx.lineTo(c.width - 16, c.height - 16);
+    ctx.moveTo(c.width - 16, 16);
+    ctx.lineTo(16, c.height - 16);
+    ctx.stroke();
+    ctx.fillStyle = '#e3000f';
+    ctx.fillRect(16, c.height / 2 - 28, c.width - 32, 56);
+    ctx.fillStyle = '#faf8f3';
+    ctx.font = 'bold 30px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('SEALED', c.width / 2, c.height / 2);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
 
   ctx.fillStyle = mortgaged ? (isDarkTheme ? '#334155' : '#cbd5e1') : themeSurface;
   ctx.fillRect(0, 0, c.width, c.height);
@@ -182,11 +206,98 @@ function makeCenterTexture(
   eventColor: string,
   centerHex: string,
   accentHex: string,
+  isBauhaus = false,
 ): THREE.CanvasTexture {
   const c = document.createElement('canvas');
   c.width = 1024;
   c.height = 1024;
   const ctx = c.getContext('2d')!;
+
+  if (isBauhaus) {
+    ctx.fillStyle = '#f2eee3';
+    ctx.fillRect(0, 0, 1024, 1024);
+
+    ctx.strokeStyle = '#141414';
+    ctx.lineWidth = 10;
+    ctx.strokeRect(28, 28, 968, 968);
+    ctx.lineWidth = 3;
+    ctx.strokeRect(52, 52, 920, 920);
+
+    ctx.save();
+    ctx.translate(512, 512);
+    ctx.rotate(-0.22);
+    ctx.fillStyle = '#141414';
+    ctx.fillRect(-380, -8, 760, 16);
+    ctx.restore();
+
+    ctx.fillStyle = '#e3000f';
+    ctx.fillRect(230, 390, 210, 210);
+    ctx.strokeStyle = '#141414';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(230, 390, 210, 210);
+
+    ctx.beginPath();
+    ctx.arc(640, 495, 118, 0, Math.PI * 2);
+    ctx.fillStyle = '#0057a8';
+    ctx.fill();
+    ctx.strokeStyle = '#141414';
+    ctx.lineWidth = 6;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(512, 345);
+    ctx.lineTo(625, 575);
+    ctx.lineTo(399, 575);
+    ctx.closePath();
+    ctx.fillStyle = '#ffd300';
+    ctx.fill();
+    ctx.strokeStyle = '#141414';
+    ctx.lineWidth = 6;
+    ctx.stroke();
+
+    ctx.fillStyle = '#141414';
+    ctx.font = 'bold 92px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('MONETA', 512, 185);
+
+    ctx.fillStyle = '#141414';
+    ctx.font = 'bold 42px sans-serif';
+    ctx.fillText(map.nameVi.toUpperCase(), 512, 260);
+
+    ctx.fillStyle = '#52504a';
+    ctx.font = 'bold 26px sans-serif';
+    ctx.fillText(`${map.nameEn.toUpperCase()} · ${map.boardSize} TILES`, 512, 306);
+
+    if (vacationPot > 0) {
+      ctx.fillStyle = '#ffd300';
+      ctx.fillRect(272, 680, 480, 82);
+      ctx.strokeStyle = '#141414';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(272, 680, 480, 82);
+      ctx.fillStyle = '#141414';
+      ctx.font = 'bold 34px sans-serif';
+      ctx.fillText(`VACATION POT: $${vacationPot.toLocaleString()}`, 512, 733);
+    }
+
+    ctx.fillStyle = '#141414';
+    ctx.font = 'bold 32px sans-serif';
+    ctx.fillText(`ROUND ${round}`, 512, 825);
+
+    if (eventTitle) {
+      ctx.fillStyle = '#e3000f';
+      ctx.fillRect(190, 855, 644, 72);
+      ctx.strokeStyle = '#141414';
+      ctx.lineWidth = 5;
+      ctx.strokeRect(190, 855, 644, 72);
+      ctx.fillStyle = '#faf8f3';
+      ctx.font = 'bold 28px sans-serif';
+      ctx.fillText(`⚡ ${eventTitle}`, 512, 901);
+    }
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
 
   const grad = ctx.createRadialGradient(512, 512, 60, 512, 512, 620);
   grad.addColorStop(0, '#1e293b');
@@ -206,9 +317,9 @@ function makeCenterTexture(
 
   // Brand emblem
   ctx.fillStyle = accentHex;
-  ctx.font = 'bold 52px sans-serif';
+  ctx.font = 'bold 64px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('TYCOON ATLAS', 512, 230);
+  ctx.fillText('MONETA', 512, 230);
 
   // Map Name
   ctx.fillStyle = '#f8fafc';
@@ -413,7 +524,7 @@ export class Board3DEngine {
   private particles: THREE.Points | null = null;
 
   private currentMapId = '';
-  private currentThemeId = 'obsidian-gold';
+  private currentThemeId = 'bauhaus-studio';
   private currentIsVi = true;
   private lastCenterKey = '';
 
@@ -436,7 +547,7 @@ export class Board3DEngine {
     this.onTileClick = onTileClick;
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color('#070b14');
+    this.scene.background = new THREE.Color('#e8e2d4');
     this.scene.fog = new THREE.FogExp2('#070b14', 0.014);
 
     const w = Math.max(320, container.clientWidth);
@@ -736,18 +847,40 @@ export class Board3DEngine {
       this.buildBoard(map, themeId, isVi);
     }
 
-    const theme = BOARD_THEMES.find((t) => t.id === themeId) ?? BOARD_THEMES[1];
+    const theme = BOARD_THEMES.find((t) => t.id === themeId) ?? BOARD_THEMES[0];
+    const isBauhaus = theme.id === 'bauhaus-studio';
     const isDarkTheme = themeId === 'obsidian-gold';
+    this.scene.background = new THREE.Color(isBauhaus ? '#e8e2d4' : '#080d1a');
     const evt = state.activeGlobalEvent ? getGlobalEventById(state.activeGlobalEvent.eventId) : null;
-    const evtTitle = evt ? (map.era === 'ancient' ? (isVi ? evt.ancientTitleVi : evt.ancientTitleEn) : isVi ? evt.titleVi : evt.titleEn) : null;
+    const chaos = state.settings.mode === 'chaos' ? state.activeChaosDecree : null;
+    const evtTitle = chaos
+      ? `${chaos.reverseDirection ? '↺ ' : ''}${isVi ? chaos.titleVi : chaos.titleEn}`
+      : evt
+        ? map.era === 'ancient'
+          ? isVi
+            ? evt.ancientTitleVi
+            : evt.ancientTitleEn
+          : isVi
+            ? evt.titleVi
+            : evt.titleEn
+        : null;
 
     // Update center texture only when values change
-    const centerKey = `${state.round}-${state.vacationPot}-${evtTitle ?? ''}`;
+    const centerKey = `${theme.id}-${state.round}-${state.vacationPot}-${evtTitle ?? ''}`;
     if (centerKey !== this.lastCenterKey && this.centerMesh) {
       this.lastCenterKey = centerKey;
       const mat = this.centerMesh.material as THREE.MeshStandardMaterial;
       if (mat.map) mat.map.dispose();
-      mat.map = makeCenterTexture(map, state.round, state.vacationPot, evtTitle, evt?.color ?? theme.accent, theme.center, theme.accent);
+      mat.map = makeCenterTexture(
+        map,
+        state.round,
+        state.vacationPot,
+        evtTitle,
+        evt?.color ?? theme.accent,
+        theme.center,
+        theme.accent,
+        isBauhaus,
+      );
       mat.needsUpdate = true;
     }
 
@@ -761,12 +894,14 @@ export class Board3DEngine {
     const playerById = new Map<string, PlayerState>();
     for (const p of state.players) playerById.set(p.id, p);
 
-    // Sync ownership strips, buildings, and mortgaged textures
+    // Sync ownership strips, buildings, sealed/sunken tiles, and mortgaged textures
+    const sealedSet = new Set(state.sealedTiles ?? []);
     for (const [idxStr, prop] of Object.entries(state.properties)) {
       const idx = Number(idxStr);
+      const isSealed = sealedSet.has(idx);
       const strip = this.ownerStrips.get(idx);
       if (strip) {
-        if (prop.ownerId && playerById.has(prop.ownerId)) {
+        if (!isSealed && prop.ownerId && playerById.has(prop.ownerId)) {
           const ownerColor = playerById.get(prop.ownerId)!.cosmetics.tokenColor;
           const mat = strip.material as THREE.MeshStandardMaterial;
           mat.color.set(ownerColor);
@@ -778,16 +913,24 @@ export class Board3DEngine {
         }
       }
       const grp = this.buildingsGroup.get(idx);
-      if (grp && grp.userData.houses !== prop.houses) {
-        grp.userData.houses = prop.houses;
-        this.rebuildTileBuildings(idx, prop.houses);
+      if (grp) {
+        grp.visible = !isSealed;
+        if (grp.userData.houses !== prop.houses) {
+          grp.userData.houses = prop.houses;
+          this.rebuildTileBuildings(idx, prop.houses);
+        }
       }
-      if (this.mortgagedFlags.get(idx) !== prop.mortgaged) {
-        this.mortgagedFlags.set(idx, prop.mortgaged);
-        const tileMesh = this.tileMeshes.get(idx);
+      const tileMesh = this.tileMeshes.get(idx);
+      if (tileMesh) {
+        tileMesh.position.y = isSealed ? -0.18 : 0;
+      }
+      const texKey = prop.mortgaged ? 1 : 0;
+      const combinedKey = texKey + (isSealed ? 2 : 0);
+      if ((this.mortgagedFlags.get(idx) as unknown as number) !== combinedKey) {
+        this.mortgagedFlags.set(idx, combinedKey as unknown as boolean);
         if (tileMesh) {
           const mats = tileMesh.material as THREE.MeshStandardMaterial[];
-          const newTex = makeTileTexture(map.tiles[idx], isVi, theme.surface, isDarkTheme, prop.mortgaged);
+          const newTex = makeTileTexture(map.tiles[idx], isVi, theme.surface, isDarkTheme, prop.mortgaged, isSealed);
           if (mats[2].map) mats[2].map.dispose();
           mats[2].map = newTex;
           mats[2].needsUpdate = true;

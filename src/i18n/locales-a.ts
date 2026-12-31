@@ -1,10 +1,10 @@
 import type { TranslationDict } from './types';
 
 export const vi: TranslationDict = {
-  brandTagline: 'Đế chế Bàn cờ Toàn cầu 3D',
-  heroTitle: 'Chinh phục 19 Bản đồ. Làm chủ Kinh tế Thực tế.',
+  brandTagline: 'Cờ Chiến Lược Kinh Tế Bauhaus',
+  heroTitle: 'Moneta. Chơi Để Hiểu Kinh Tế.',
   heroSubtitle:
-    'Phiên bản cờ tỷ phú trực tuyến 3D với máy chủ riêng từng phòng, 20 ông trùm lịch sử, 24 sự kiện toàn cầu, đấu giá trực tiếp, Bot AI kinh tế và trò chuyện giọng nói.',
+    'Bàn cờ chiến lược 3D & 2D trên nền thẩm mỹ Bauhaus – Swiss: 19 bản đồ, đấu giá trực tiếp, hợp đồng quyền chọn, giải thích kinh tế sau trải nghiệm và chơi mượt trên cả máy tính lẫn điện thoại.',
   playNow: 'Chơi ngay',
   quickMatch: 'Ghép nhanh',
   createRoom: 'Tạo phòng',
@@ -31,9 +31,9 @@ export const vi: TranslationDict = {
   roomSettings: 'Cài đặt phòng',
   mapLabel: 'Bản đồ',
   modeLabel: 'Chế độ chơi',
-  modeClassic: 'Cổ điển',
+  modeClassic: 'Cơ bản (Normal)',
   modeSpeed: 'Tốc chiến (Speed)',
-  modeCard: 'Card Mode (Thực tế)',
+  modeCard: 'Card Mode (Ông trùm & Sự kiện)',
   startingCash: 'Tiền khởi điểm',
   turnTimer: 'Đếm ngược mỗi lượt (giây)',
   vacationCash: 'Quỹ Vacation Cash (thuế/phạt)',
@@ -100,10 +100,10 @@ export const vi: TranslationDict = {
 };
 
 export const enUS: TranslationDict = {
-  brandTagline: 'Global 3D Property Board Game',
-  heroTitle: 'Conquer 19 Maps. Master Real Economics.',
+  brandTagline: 'Bauhaus Economic Strategy Board Game',
+  heroTitle: 'Moneta. Play Economics, Not Just Dice.',
   heroSubtitle:
-    'Online 3D board game with per-room server authority, 20 historical tycoons, 24 global events, live auctions, economic Bot AI, and voice chat.',
+    'A 3D & 2D strategic property board game crafted in Bauhaus & Swiss editorial clarity: 19 maps, live auctions, option contracts, feel-first economic insights, smart Bot AI, and mobile-ready controls.',
   playNow: 'Play Now',
   quickMatch: 'Quick Match',
   createRoom: 'Create Room',
@@ -130,9 +130,9 @@ export const enUS: TranslationDict = {
   roomSettings: 'Room Settings',
   mapLabel: 'Map',
   modeLabel: 'Game Mode',
-  modeClassic: 'Classic',
+  modeClassic: 'Normal (Classic)',
   modeSpeed: 'Speed Mode',
-  modeCard: 'Card Mode (Realistic)',
+  modeCard: 'Card Mode (Tycoons & Events)',
   startingCash: 'Starting Cash',
   turnTimer: 'Turn Timer (seconds)',
   vacationCash: 'Vacation Cash Jackpot',
@@ -200,8 +200,8 @@ export const enUS: TranslationDict = {
 
 export const enGB: TranslationDict = {
   ...enUS,
-  brandTagline: 'Global 3D Property Board Game (UK)',
-  heroTitle: 'Conquer 19 Maps. Master Real Economics.',
+  brandTagline: 'Bauhaus Economic Strategy Board Game (UK)',
+  heroTitle: 'Moneta. Play Economics, Not Just Dice.',
   vacationCash: 'Free Holiday Cash Pot',
   cosmetics: 'Customise',
   roomSettings: 'Match Settings',
