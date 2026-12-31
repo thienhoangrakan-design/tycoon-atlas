@@ -704,7 +704,7 @@ export function GameArena({
                   {p.teamId === 'alpha' ? 'A' : 'B'}
                 </span>
               )}
-              <span className="font-mono-num font-extrabold text-[#146c43]">
+              <span className="font-mono-num font-extrabold text-[#141414]">
                 ${p.cash.toLocaleString()}
               </span>
               {p.inJail && (
@@ -1017,10 +1017,10 @@ export function GameArena({
 
                 {/* Indicator when awaiting_buy (actual purchase is inside PropertyDecisionModal) */}
                 {isMyTurn && state.phase === 'awaiting_buy' && buyTile && (
-                  <span className="border-2 border-[#141414] bg-[#ffd300] px-3 py-1.5 text-xs font-extrabold text-[#141414]">
+                  <span className="max-w-full truncate border-2 border-[#141414] bg-[#ffd300] px-2.5 py-1 text-[11px] font-extrabold text-[#141414]">
                     {isVi
-                      ? `Chọn Mua / Bỏ qua: ${buyTile.nameVi ?? buyTile.name} ($${buyPrice})`
-                      : `Decide: ${buyTile.name} ($${buyPrice})`}
+                      ? `Đang chọn mua: ${buyTile.nameVi ?? buyTile.name}`
+                      : `Deciding: ${buyTile.name}`}
                   </span>
                 )}
 

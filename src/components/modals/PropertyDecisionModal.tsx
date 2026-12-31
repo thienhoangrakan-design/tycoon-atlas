@@ -82,7 +82,7 @@ export function PropertyDecisionModal({
   }
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 top-0 z-40 flex items-end justify-center p-3 pb-24 lg:items-center lg:p-6">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 top-0 z-40 flex items-end justify-center p-3 pb-36 lg:items-center lg:p-6">
       <div
         role="dialog"
         aria-modal="false"
